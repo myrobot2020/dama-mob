@@ -1,5 +1,5 @@
-import type { SuttaQuiz } from "./an148Quiz";
-import { getSuttaQuiz } from "./suttaQuizzes";
+import type { SuttaMCQ } from "./an148Quiz";
+import { getSuttaMCQ } from "./suttaQuizzes";
 
 export type SuttaPractice = {
   suttaId: string;
@@ -8,7 +8,7 @@ export type SuttaPractice = {
     title: string;
     steps: string[];
   };
-  quiz: SuttaQuiz;
+  mcq: SuttaMCQ;
 };
 
 function normalizeSuttaId(suttaId: string): string {
@@ -105,9 +105,9 @@ const bookOnePracticeText: Record<string, Omit<SuttaPractice, "quiz">> = {
 export function getBookOnePractice(suttaId: string): SuttaPractice | null {
   const key = normalizeSuttaId(suttaId);
   const text = bookOnePracticeText[key];
-  const quiz = getSuttaQuiz(suttaId);
-  if (!text || !quiz) return null;
-  return { ...text, quiz };
+  const mcq = getSuttaMCQ(suttaId);
+  if (!text || !mcq) return null;
+  return { ...text, mcq };
 }
 
 export function getFallbackPractice(suttaId: string, quote: string): SuttaPractice {
@@ -122,7 +122,7 @@ export function getFallbackPractice(suttaId: string, quote: string): SuttaPracti
         "Practice that phrase in one ordinary moment today.",
       ],
     },
-    quiz: {
+    mcq: {
       suttaId,
       quote,
       options: [

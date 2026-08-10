@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Buddhist Sutta Mobile Explorer</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Playfair+Display:ital,wght@0,600;0,800;1,600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+      --card-bg: rgba(30, 41, 59, 0.7);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --accent: #f59e0b;
+      --accent-hover: #fbbf24;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+    
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+    
+    header {
+      text-align: center;
+      margin-bottom: 30px;
+      margin-top: 20px;
+    }
+    
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.5rem;
+      font-weight: 800;
+      background: linear-gradient(to right, #f59e0b, #fb7185);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+    
+    p.subtitle {
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      font-weight: 300;
+    }
+    
+    .container {
+      width: 100%;
+      max-width: 900px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    
+    .search-bar-container {
+      position: relative;
+      width: 100%;
+    }
+    
+    .search-bar {
+      width: 100%;
+      padding: 16px 20px;
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+      background: rgba(15, 23, 42, 0.6);
+      color: var(--text-main);
+      font-size: 1.1rem;
+      outline: none;
+      backdrop-filter: blur(10px);
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
+    }
+    
+    .search-bar:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.4);
+    }
+    
+    .tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    
+    .tab {
+      padding: 10px 18px;
+      border-radius: 8px;
+      border: 1px solid var(--card-border);
+      background: var(--card-bg);
+      color: var(--text-muted);
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      font-size: 0.95rem;
+    }
+    
+    .tab:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.05);
+    }
+    
+    .tab.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+    
+    .player-section {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 20px;
+      display: none;
+      flex-direction: column;
+      gap: 15px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    }
+    
+    .player-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .player-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+    
+    .close-player {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.5rem;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+    
+    .close-player:hover {
+      color: #ef4444;
+    }
+    
+    .iframe-wrapper {
+      position: relative;
+      width: 100%;
+      padding-bottom: 56.25%; /* 16:9 aspect ratio */
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    
+    .iframe-wrapper iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    
+    .results-count {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-left: 5px;
+    }
+    
+    .sutta-list {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    
+    .sutta-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 20px;
+      backdrop-filter: blur(12px);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    
+    .sutta-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(245, 158, 11, 0.4);
+    }
+    
+    .sutta-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    
+    .sutta-id {
+      font-weight: 800;
+      color: var(--accent);
+      font-size: 1.15rem;
+      background: rgba(245, 158, 11, 0.1);
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+    
+    .nikaya-badge {
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 4px 10px;
+      border-radius: 6px;
+      color: var(--text-muted);
+    }
+    
+    .sutta-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+    
+    .sutta-details {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 5px;
+      flex-wrap: wrap;
+    }
+    
+    .btn {
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    
+    .btn-primary {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+    }
+    
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+    
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      border: 1px solid var(--card-border);
+    }
+    
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+    
+    /* Responsive Design */
+    @media (max-width: 600px) {
+      h1 {
+        font-size: 2rem;
+      }
+      .tab {
+        padding: 8px 14px;
+        font-size: 0.85rem;
+      }
+      .sutta-name {
+        font-size: 1.3rem;
+      }
+      .btn {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Buddhist Sutta Mobile Explorer</h1>
+    <p class="subtitle">Search and stream teachings across the Nikayas</p>
+  </header>
+  
+  <div class="container">
+    <!-- Active Player -->
+    <div class="player-section" id="playerSection">
+      <div class="player-header">
+        <div class="player-title" id="playerTitle">Sutta Title</div>
+        <button class="close-player" onclick="closePlayer()">&times;</button>
+      </div>
+      <div class="iframe-wrapper">
+        <iframe id="videoPlayer" src="" allowfullscreen></iframe>
+      </div>
+    </div>
+    
+    <!-- Filter and Search -->
+    <div class="search-bar-container">
+      <input type="text" class="search-bar" id="searchInput" placeholder="Search by Sutta ID or Name (e.g. 10.12, Alavaka)..." oninput="filterSuttas()">
+    </div>
+    
+    <div class="tabs">
+      <button class="tab active" id="tab-all" onclick="setTab('all')">All Nikayas</button>
+      <button class="tab" id="tab-dn" onclick="setTab('dn')">Digha</button>
+      <button class="tab" id="tab-sn" onclick="setTab('sn')">Samyutta</button>
+      <button class="tab" id="tab-an" onclick="setTab('an')">Anguttara</button>
+      <button class="tab" id="tab-kn" onclick="setTab('kn')">Khuddaka</button>
+      <div class="results-count" id="resultsCount">0 suttas found</div>
+    </div>
+    
+    <!-- Sutta Card List -->
+    <div class="sutta-list" id="suttaList">
+      <!-- Cards injected dynamically -->
+    </div>
+  </div>
+
+  <script>
+    // Embedded mapping database
+    const SUTTA_MAPPINGS = {"DN 4": {"video_id": "", "aud_file": "DN 4 Sonadanda, 5 Kutadanta.mp4", "nikaya": "dn", "folder": "4", "sutta_name": "With Soṇadaṇḍa"}, "DN 4.100": {"video_id": "", "aud_file": "4_100.mp4", "nikaya": "dn", "folder": "4_100", "sutta_name": "With Soṇadaṇḍa"}, "DN 4.17": {"video_id": "", "aud_file": "4_17.mp4", "nikaya": "dn", "folder": "4_17", "sutta_name": "With Soṇadaṇḍa"}, "DN 4.170": {"video_id": "", "aud_file": "4_170.mp4", "nikaya": "dn", "folder": "4_170", "sutta_name": "With Soṇadaṇḍa"}, "DN 4.18": {"video_id": "", "aud_file": "4_18.mp4", "nikaya": "dn", "folder": "4_18", "sutta_name": "With Soṇadaṇḍa"}, "DN 4.180": {"video_id": "", "aud_file": "4_180.mp4", "nikaya": "dn", "folder": "4_180", "sutta_name": "With Soṇadaṇḍa"}, "DN 4.20": {"video_id": "", "aud_file": "4_20.mp4", "nikaya": "dn", "folder": "4_20", "sutta_name": "With Soṇadaṇḍa"}, "DN 4.22": {"video_id": "", "aud_file": "4_22.mp4", "nikaya": "dn", "folder": "4_22", "sutta_name": "With Soṇadaṇḍa"}, "DN 4.23": {"video_id": "", "aud_file": "4_23.mp4", "nikaya": "dn", "folder": "4_23", "sutta_name": "With Soṇadaṇḍa"}, "DN 4.24": {"video_id": "", "aud_file": "4_24.mp4", "nikaya": "dn", "folder": "4_24", "sutta_name": "With Soṇadaṇḍa"}, "DN 4.25": {"video_id": "", "aud_file": "4_25.mp4", "nikaya": "dn", "folder": "4_25", "sutta_name": "With Soṇadaṇḍa"}, "DN 4.25.244": {"video_id": "", "aud_file": "4_25_244.mp4", "nikaya": "dn", "folder": "4_25_244", "sutta_name": "With Soṇadaṇḍa"}, "DN 4.25.245": {"video_id": "", "aud_file": "4_25_245.mp4", "nikaya": "dn", "folder": "4_25_245", "sutta_name": "With Soṇadaṇḍa"}, "DN 4.27.261": {"video_id": "", "aud_file": "4_27_261.mp4", "nikaya": "dn", "folder": "4_27_261", "sutta_name": "With Soṇadaṇḍa"}, "DN 4.3.24": {"video_id": "", "aud_file": "4_3_24.mp4", "nikaya": "dn", "folder": "4_3_24", "sutta_name": "With Soṇadaṇḍa"}, "DN 4.3.28": {"video_id": "", "aud_file": "4_3_28.mp4", "nikaya": "dn", "folder": "4_3_28", "sutta_name": "With Soṇadaṇḍa"}, "DN 4.4.35": {"video_id": "", "aud_file": "4_4_35.mp4", "nikaya": "dn", "folder": "4_4_35", "sutta_name": "With Soṇadaṇḍa"}, "DN 4.5.49": {"video_id": "", "aud_file": "4_5_49.mp4", "nikaya": "dn", "folder": "4_5_49", "sutta_name": "With Soṇadaṇḍa"}, "DN 4.6": {"video_id": "", "aud_file": "4_6.mp4", "nikaya": "dn", "folder": "4_6", "sutta_name": "With Soṇadaṇḍa"}, "DN 4.6.5": {"video_id": "", "aud_file": "4_6_5.mp4", "nikaya": "dn", "folder": "4_6_5", "sutta_name": "With Soṇadaṇḍa"}, "DN 4.7": {"video_id": "", "aud_file": "4_7.mp4", "nikaya": "dn", "folder": "4_7", "sutta_name": "With Soṇadaṇḍa"}, "DN 4.7.70": {"video_id": "", "aud_file": "4_7_70.mp4", "nikaya": "dn", "folder": "4_7_70", "sutta_name": "With Soṇadaṇḍa"}, "DN 4.8": {"video_id": "", "aud_file": "4_8.mp4", "nikaya": "dn", "folder": "4_8", "sutta_name": "With Soṇadaṇḍa"}, "DN 4.9": {"video_id": "", "aud_file": "4_9.mp4", "nikaya": "dn", "folder": "4_9", "sutta_name": "With Soṇadaṇḍa"}, "DN 4.9.87": {"video_id": "", "aud_file": "4_9_87.mp4", "nikaya": "dn", "folder": "4_9_87", "sutta_name": "With Soṇadaṇḍa"}, "DN 4.9.89": {"video_id": "", "aud_file": "4_9_89.mp4", "nikaya": "dn", "folder": "4_9_89", "sutta_name": "With Soṇadaṇḍa"}, "SN 41": {"video_id": "", "aud_file": "a 41 Citta Part 1.mp4", "nikaya": "sn", "folder": "41", "sutta_name": "Linked Discourses with Citta the Householder"}, "SN 41.1": {"video_id": "", "aud_file": "41_1.mp4", "nikaya": "sn", "folder": "41_1", "sutta_name": "The Fetter"}, "SN 41.10": {"video_id": "", "aud_file": "41_10.mp4", "nikaya": "sn", "folder": "41_10", "sutta_name": "Seeing the Sick"}, "SN 41.8": {"video_id": "", "aud_file": "41_8.mp4", "nikaya": "sn", "folder": "41_8", "sutta_name": "The Jain Ascetic of the Ñātika Clan"}, "SN 41.9": {"video_id": "", "aud_file": "41_9.mp4", "nikaya": "sn", "folder": "41_9", "sutta_name": "With Kassapa, the Naked Ascetic"}, "SN 42": {"video_id": "", "aud_file": "42 Gamani Part 2, 43 Asankhata Part 1.mp4", "nikaya": "sn", "folder": "42", "sutta_name": "Linked Discourses with Chiefs"}, "SN 42.1": {"video_id": "", "aud_file": "42_1.mp4", "nikaya": "sn", "folder": "42_1", "sutta_name": "Fury"}, "SN 42.10": {"video_id": "", "aud_file": "42_10.mp4", "nikaya": "sn", "folder": "42_10", "sutta_name": "With Maṇicūḷaka"}, "SN 42.11": {"video_id": "", "aud_file": "42_11.mp4", "nikaya": "sn", "folder": "42_11", "sutta_name": "With Bhadraka"}, "SN 42.2": {"video_id": "", "aud_file": "42_2.mp4", "nikaya": "sn", "folder": "42_2", "sutta_name": "With Tālapuṭa"}, "SN 42.3": {"video_id": "", "aud_file": "42_3.mp4", "nikaya": "sn", "folder": "42_3", "sutta_name": "A Warrior"}, "SN 42.8": {"video_id": "", "aud_file": "42_8.mp4", "nikaya": "sn", "folder": "42_8", "sutta_name": "A Horn Blower"}, "SN 42.9": {"video_id": "", "aud_file": "42_9.mp4", "nikaya": "sn", "folder": "42_9", "sutta_name": "Families"}, "SN 43": {"video_id": "", "aud_file": "43 Asankhata Part 2, 44 Abyakata.mp4", "nikaya": "sn", "folder": "43", "sutta_name": "Linked Discourses on the Unconditioned"}, "SN 43.1": {"video_id": "", "aud_file": "43_1.mp4", "nikaya": "sn", "folder": "43_1", "sutta_name": "Mindfulness of the Body"}, "SN 43.2": {"video_id": "", "aud_file": "43_2.mp4", "nikaya": "sn", "folder": "43_2", "sutta_name": "Serenity and Discernment"}, "SN 43.3": {"video_id": "", "aud_file": "43_3.mp4", "nikaya": "sn", "folder": "43_3", "sutta_name": "Placing the Mind and Keeping it Connected"}, "SN 43.4": {"video_id": "", "aud_file": "43_4.mp4", "nikaya": "sn", "folder": "43_4", "sutta_name": "Emptiness Immersion"}, "SN 44.2": {"video_id": "", "aud_file": "44_2.mp4", "nikaya": "sn", "folder": "44_2", "sutta_name": "With Anurādha"}, "SN 45": {"video_id": "", "aud_file": "Cp45 Magga.mp4", "nikaya": "sn", "folder": "45", "sutta_name": "Linked Discourses on the Eightfold Path"}, "SN 45.75": {"video_id": "", "aud_file": "45_75.mp4", "nikaya": "sn", "folder": "45_75", "sutta_name": "SN 45.75"}, "SN 46": {"video_id": "", "aud_file": "46 Bojjhanga Part 1.mp4", "nikaya": "sn", "folder": "46", "sutta_name": "Linked Discourses on the Awakening Factors"}, "SN 46.35": {"video_id": "", "aud_file": "46_35.mp4", "nikaya": "sn", "folder": "46_35", "sutta_name": "Irrational Application of Mind"}, "SN 46.4.8": {"video_id": "", "aud_file": "46_4_8.mp4", "nikaya": "sn", "folder": "46_4_8", "sutta_name": "Hindrances"}, "SN 46.51": {"video_id": "", "aud_file": "46_51.mp4", "nikaya": "sn", "folder": "46_51", "sutta_name": "Nourishing"}, "SN 46.53": {"video_id": "", "aud_file": "46_53.mp4", "nikaya": "sn", "folder": "46_53", "sutta_name": "Fire"}, "SN 46.54": {"video_id": "", "aud_file": "46_54.mp4", "nikaya": "sn", "folder": "46_54", "sutta_name": "Full of Love"}, "SN 46.55": {"video_id": "", "aud_file": "46_55.mp4", "nikaya": "sn", "folder": "46_55", "sutta_name": "With Saṅgārava"}, "SN 46.56": {"video_id": "", "aud_file": "46_56.mp4", "nikaya": "sn", "folder": "46_56", "sutta_name": "With Prince Abhaya"}, "SN 47": {"video_id": "", "aud_file": "47 Satipatthana Part 1.mp4", "nikaya": "sn", "folder": "47", "sutta_name": "Linked Discourses on Mindfulness Meditation"}, "SN 47.35": {"video_id": "", "aud_file": "47_35.mp4", "nikaya": "sn", "folder": "47_35", "sutta_name": "Mindful"}, "SN 48": {"video_id": "", "aud_file": "48 Indriya Part 2, 49 Sammappadhana, 50 Bala.mp4", "nikaya": "sn", "folder": "48", "sutta_name": "Linked Discourses on the Faculties"}, "SN 48.10": {"video_id": "", "aud_file": "48_10.mp4", "nikaya": "sn", "folder": "48_10", "sutta_name": "Analysis (2nd)"}, "SN 48.41": {"video_id": "", "aud_file": "48_41.mp4", "nikaya": "sn", "folder": "48_41", "sutta_name": "Old Age"}, "SN 48.42": {"video_id": "", "aud_file": "48_42.mp4", "nikaya": "sn", "folder": "48_42", "sutta_name": "The Brahmin Uṇṇābha"}, "SN 49.1": {"video_id": "", "aud_file": "49_1.mp4", "nikaya": "sn", "folder": "49_1", "sutta_name": "SN 49.1"}, "SN 4.1": {"video_id": "", "aud_file": "4_1.mp4", "nikaya": "sn", "folder": "4_1", "sutta_name": "Mortification"}, "AN 4.10.94": {"video_id": "", "aud_file": "4_10_94.mp4", "nikaya": "an", "folder": "4_10_94", "sutta_name": "Immersion (3rd)"}, "AN 4.10.95": {"video_id": "", "aud_file": "4_10_95.mp4", "nikaya": "an", "folder": "4_10_95", "sutta_name": "A Firebrand"}, "AN 4.11.110": {"video_id": "", "aud_file": "4_11_110.mp4", "nikaya": "an", "folder": "4_11_110", "sutta_name": "Vipers"}, "AN 4.12.115": {"video_id": "", "aud_file": "4_12_115.mp4", "nikaya": "an", "folder": "4_12_115", "sutta_name": "Things"}, "AN 4.16": {"video_id": "", "aud_file": "4_16.mp4", "nikaya": "an", "folder": "4_16", "sutta_name": "Subtlety"}, "AN 4.17.167": {"video_id": "", "aud_file": "4_17_167.mp4", "nikaya": "an", "folder": "4_17_167", "sutta_name": "Moggallāna’s Practice"}, "AN 4.18.174": {"video_id": "", "aud_file": "4_18_174.mp4", "nikaya": "an", "folder": "4_18_174", "sutta_name": "With Ānanda"}, "AN 4.18.180": {"video_id": "", "aud_file": "4_18_180.mp4", "nikaya": "an", "folder": "4_18_180", "sutta_name": "The Four Great References"}, "AN 4.19": {"video_id": "", "aud_file": "4_19.mp4", "nikaya": "an", "folder": "4_19", "sutta_name": "Prejudice (3rd)"}, "AN 4.19.183": {"video_id": "", "aud_file": "4_19_183.mp4", "nikaya": "an", "folder": "4_19_183", "sutta_name": "Vassakāra on What is Heard"}, "AN 4.19.184": {"video_id": "", "aud_file": "4_19_184.mp4", "nikaya": "an", "folder": "4_19_184", "sutta_name": "Fearless"}, "AN 4.19.185": {"video_id": "", "aud_file": "4_19_185.mp4", "nikaya": "an", "folder": "4_19_185", "sutta_name": "Truths of the Brahmins"}, "AN 4.19.190": {"video_id": "", "aud_file": "4_19_190.mp4", "nikaya": "an", "folder": "4_19_190", "sutta_name": "Sabbath"}, "AN 4.1.3": {"video_id": "", "aud_file": "4_1_3.mp4", "nikaya": "an", "folder": "4_1_3", "sutta_name": "Broken (1st)"}, "AN 4.1.4": {"video_id": "", "aud_file": "4_1_4.mp4", "nikaya": "an", "folder": "4_1_4", "sutta_name": "Broken (2nd)"}, "AN 4.20.192": {"video_id": "", "aud_file": "4_20_192.mp4", "nikaya": "an", "folder": "4_20_192", "sutta_name": "Facts"}, "AN 4.20.194": {"video_id": "", "aud_file": "4_20_194.mp4", "nikaya": "an", "folder": "4_20_194", "sutta_name": "At Sāpūga"}, "AN 4.20.196": {"video_id": "", "aud_file": "4_20_196.mp4", "nikaya": "an", "folder": "4_20_196", "sutta_name": "With Sāḷha"}, "AN 4.20.197": {"video_id": "", "aud_file": "4_20_197.mp4", "nikaya": "an", "folder": "4_20_197", "sutta_name": "Queen Mallikā"}, "AN 4.20.198": {"video_id": "", "aud_file": "4_20_198.mp4", "nikaya": "an", "folder": "4_20_198", "sutta_name": "Fervent Mortification of Oneself"}, "AN 4.21.201": {"video_id": "", "aud_file": "4_21_201.mp4", "nikaya": "an", "folder": "4_21_201", "sutta_name": "Training Rules"}, "AN 4.2.13": {"video_id": "", "aud_file": "4_2_13.mp4", "nikaya": "an", "folder": "4_2_13", "sutta_name": "Effort"}, "AN 4.3.22": {"video_id": "", "aud_file": "4_3_22.mp4", "nikaya": "an", "folder": "4_3_22", "sutta_name": "At Uruvelā (2nd)"}, "AN 4.3.25": {"video_id": "", "aud_file": "4_3_25.mp4", "nikaya": "an", "folder": "4_3_25", "sutta_name": "The Spiritual Life"}, "AN 4.4.32": {"video_id": "", "aud_file": "4_4_32.mp4", "nikaya": "an", "folder": "4_4_32", "sutta_name": "Inclusion"}, "AN 4.4.36": {"video_id": "", "aud_file": "4_4_36.mp4", "nikaya": "an", "folder": "4_4_36", "sutta_name": "Doṇa"}, "AN 4.5.41": {"video_id": "", "aud_file": "4_5_41.mp4", "nikaya": "an", "folder": "4_5_41", "sutta_name": "Ways of Developing Immersion Further"}, "AN 4.5.50": {"video_id": "", "aud_file": "4_5_50.mp4", "nikaya": "an", "folder": "4_5_50", "sutta_name": "Corruptions"}, "AN 4.6.51": {"video_id": "", "aud_file": "4_6_51.mp4", "nikaya": "an", "folder": "4_6_51", "sutta_name": "Overflowing Merit"}, "AN 4.7.61": {"video_id": "", "aud_file": "4_7_61.mp4", "nikaya": "an", "folder": "4_7_61", "sutta_name": "Fitting Deeds"}, "AN 4.7.67": {"video_id": "", "aud_file": "4_7_67.mp4", "nikaya": "an", "folder": "4_7_67", "sutta_name": "The Snake King"}, "AN 4.8": {"video_id": "", "aud_file": "4_8.mp4", "nikaya": "an", "folder": "4_8", "sutta_name": "Self-assured"}, "AN 4.8.77": {"video_id": "", "aud_file": "4_8_77.mp4", "nikaya": "an", "folder": "4_8_77", "sutta_name": "Unthinkable"}, "AN 4.9.85": {"video_id": "", "aud_file": "4_9_85.mp4", "nikaya": "an", "folder": "4_9_85", "sutta_name": "From Darkness to Darkness"}, "KN 4.1": {"video_id": "", "aud_file": "4_1.mp4", "nikaya": "kn", "folder": "4_1", "sutta_name": "With Meghiya"}, "KN 4.1801": {"video_id": "", "aud_file": "4_1801.mp4", "nikaya": "kn", "folder": "4_1801", "sutta_name": "Historical Commentary on Asoka Pillars"}, "KN 4.2": {"video_id": "", "aud_file": "4_2.mp4", "nikaya": "kn", "folder": "4_2", "sutta_name": "Robes"}, "KN 4.3": {"video_id": "", "aud_file": "4_3.mp4", "nikaya": "kn", "folder": "4_3", "sutta_name": "The Ending of Defilements"}, "KN 4.4": {"video_id": "", "aud_file": "4_4.mp4", "nikaya": "kn", "folder": "4_4", "sutta_name": "Ascetics and Brahmins"}, "KN 4.5": {"video_id": "", "aud_file": "4_5.mp4", "nikaya": "kn", "folder": "4_5", "sutta_name": "Accomplished in Ethics"}};
+    let activeTab = 'all';
+    
+    // Initialize
+    document.addEventListener("DOMContentLoaded", () => {
+      filterSuttas();
+    });
+    
+    function setTab(tabName) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.getElementById(`tab-${tabName}`).classList.add('active');
+      activeTab = tabName;
+      filterSuttas();
+    }
+    
+    function playVideo(videoId, title) {
+      const section = document.getElementById('playerSection');
+      const iframe = document.getElementById('videoPlayer');
+      const titleDiv = document.getElementById('playerTitle');
+      
+      titleDiv.innerText = title;
+      iframe.src = `https://www.youtube.com/embed/${videoId}?autoplay=1`;
+      section.style.display = 'flex';
+      section.scrollIntoView({ behavior: 'smooth' });
+    }
+    
+    function closePlayer() {
+      const section = document.getElementById('playerSection');
+      const iframe = document.getElementById('videoPlayer');
+      iframe.src = '';
+      section.style.display = 'none';
+    }
+    
+    function filterSuttas() {
+      const query = document.getElementById('searchInput').value.toLowerCase().trim();
+      const listContainer = document.getElementById('suttaList');
+      listContainer.innerHTML = '';
+      
+      let matchedCount = 0;
+      
+      const sortedKeys = Object.keys(SUTTA_MAPPINGS).sort((a, b) => {
+        return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
+      });
+      
+      for (const sid of sortedKeys) {
+        const item = SUTTA_MAPPINGS[sid];
+        const nikaya = item.nikaya || '';
+        const sName = item.sutta_name || '';
+        const folder = item.folder || '';
+        const vid = item.video_id || '';
+        const audFile = item.aud_file || '';
+        
+        // Filter by tab
+        if (activeTab !== 'all' && nikaya !== activeTab) {
+          continue;
+        }
+        
+        // Filter by search query
+        const textToMatch = `${sid} ${sName} ${folder}`.toLowerCase();
+        if (query && !textToMatch.includes(query)) {
+          continue;
+        }
+        
+        matchedCount++;
+        
+        // Create Card
+        const card = document.createElement('div');
+        card.className = 'sutta-card';
+        
+        let actionsHtml = '';
+        if (vid) {
+          actionsHtml += `<button class="btn btn-primary" onclick="playVideo('${vid}', '${sid} - ${sName || 'Sutta'}')">
+            <svg style="width:18px;height:18px;fill:currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg> Watch YouTube
+          </button>`;
+        }
+        
+        // SuttaCentral link generator
+        const scLink = `https://suttacentral.net/${sid.toLowerCase().replace(' ', '').replace('dn', 'dn').replace('sn', 'sn').replace('an', 'an').replace('kn', 'kn')}`;
+        actionsHtml += `<a class="btn btn-secondary" href="${scLink}" target="_blank">
+          <svg style="width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg> SuttaCentral
+        </a>`;
+        
+        card.innerHTML = `
+          <div class="sutta-meta">
+            <span class="sutta-id">${sid}</span>
+            <span class="nikaya-badge">${nikaya.toUpperCase()} - ${folder}</span>
+          </div>
+          <div class="sutta-name">${sName || 'Sutta Discourse'}</div>
+          <div class="sutta-details">
+            ${audFile ? `<div><strong>Audio Source:</strong> ${audFile}</div>` : ''}
+            ${vid ? `<div><strong>YouTube ID:</strong> ${vid}</div>` : ''}
+          </div>
+          <div class="actions">
+            ${actionsHtml}
+          </div>
+        `;
+        listContainer.appendChild(card);
+      }
+      
+      document.getElementById('resultsCount').innerText = `${matchedCount} suttas found`;
+    }
+  </script>
+</body>
+</html>

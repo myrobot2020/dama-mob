@@ -23,7 +23,7 @@ describe("read sutta context loading", () => {
       suttaid: "AN 1.18.13",
       sutta_name_en: "Dung",
       sutta: "The Buddha said [Music] this is a short teaching.",
-      commentry: "Teacher commentary about clinging.",
+      commentary: "Teacher commentary about clinging.",
     });
 
     const contexts = await loadReadSuttaContexts(

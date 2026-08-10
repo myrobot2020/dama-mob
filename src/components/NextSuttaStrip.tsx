@@ -1,191 +1,65 @@
-import { Link, useLocation } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { AN_BOOK_TITLES, anBookFromSuttaId, getItems, type ItemSummary } from "@/lib/damaApi";
-import {
-  getFirstSuttaGlobally,
-  getNextSuttaInNikaya,
-  getPreviousSuttaInNikaya,
-  getSuttaPositionInBook,
-  parseSuttaRouteId,
-} from "@/lib/suttaNavOrder";
+import { getItems, type ItemSummary, AN_BOOK_TITLES } from "@/lib/damaApi";
 
-const FETCH_MS = 15000;
-
-function headingFromSummary(it: ItemSummary): string {
-  const t = it.title?.trim();
-  return t || it.suttaid;
-}
-
-function sameBook(a: string | undefined, b: string | undefined): boolean {
-  if (!a || !b) return true;
-  const anA = anBookFromSuttaId(a);
-  const anB = anBookFromSuttaId(b);
-  if (anA != null || anB != null) return anA === anB;
-  const bookA = a.trim().match(/^[A-Z]+\s+(\d+)\./i)?.[1] ?? "";
-  const bookB = b.trim().match(/^[A-Z]+\s+(\d+)\./i)?.[1] ?? "";
-  return bookA === bookB;
-}
-
-function bookLabel(id: string): string {
-  const anBook = anBookFromSuttaId(id);
-  if (anBook != null) return AN_BOOK_TITLES[anBook] ?? `Book ${anBook}`;
-  const m = id.trim().match(/^([A-Z]+)\s+(\d+)\./i);
-  if (m) return `${m[1].toUpperCase()} Book ${m[2]}`;
-  return "Next book";
-}
-
-export function NextSuttaStrip({
-  currentSuttaId,
-  to = "/sutta/$suttaId",
-}: {
-  currentSuttaId?: string;
-  to?: "/sutta/$suttaId" | "/practice/$suttaId";
-} = {}) {
-  const { pathname } = useLocation();
-  const routeSuttaId = useMemo(
-    () => currentSuttaId || parseSuttaRouteId(pathname),
-    [currentSuttaId, pathname],
-  );
-
+export function NextSuttaStrip({ currentSuttaId }: { currentSuttaId?: string }) {
   const [items, setItems] = useState<ItemSummary[]>([]);
-  const [load, setLoad] = useState<"idle" | "loading" | "ok" | "error">("idle");
 
   useEffect(() => {
-    let cancelled = false;
-    const ac = new AbortController();
-    const timer = window.setTimeout(() => ac.abort(), FETCH_MS);
-    setLoad("loading");
-    (async () => {
-      try {
-        const data = await getItems({ book: "all" }, ac.signal);
-        if (cancelled) return;
-        setItems(Array.isArray(data.items) ? data.items : []);
-        setLoad("ok");
-      } catch {
-        if (cancelled) return;
-        setItems([]);
-        setLoad("error");
-      }
-    })();
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-      ac.abort();
-    };
+    getItems().then(res => setItems(res.items)).catch(() => {});
   }, []);
 
-  const nextItem = useMemo(() => {
-    if (!routeSuttaId || load !== "ok" || items.length === 0) return null;
-    return getNextSuttaInNikaya(items, routeSuttaId);
-  }, [routeSuttaId, items, load]);
+  const sortedItems = useMemo(() => {
+      return [...items].sort((a, b) => a.suttaid.localeCompare(b.suttaid, undefined, { numeric: true }));
+  }, [items]);
 
-  const previousItem = useMemo(() => {
-    if (!routeSuttaId || load !== "ok" || items.length === 0) return null;
-    return getPreviousSuttaInNikaya(items, routeSuttaId);
-  }, [routeSuttaId, items, load]);
+  const currentIndex = useMemo(() => {
+      return sortedItems.findIndex(it => it.suttaid === currentSuttaId);
+  }, [sortedItems, currentSuttaId]);
 
-  const firstItem = useMemo(() => {
-    if (load !== "ok" || items.length === 0) return null;
-    return getFirstSuttaGlobally(items);
-  }, [items, load]);
+  const prevItem = currentIndex > 0 ? sortedItems[currentIndex - 1] : null;
+  const nextItem = currentIndex < sortedItems.length - 1 ? sortedItems[currentIndex + 1] : null;
 
-  const nextPosition = useMemo(() => {
-    if (!nextItem || load !== "ok" || items.length === 0) return null;
-    return getSuttaPositionInBook(items, nextItem.suttaid);
-  }, [nextItem, items, load]);
-
-  const previousPosition = useMemo(() => {
-    if (!previousItem || load !== "ok" || items.length === 0) return null;
-    return getSuttaPositionInBook(items, previousItem.suttaid);
-  }, [previousItem, items, load]);
-
-  const navCard = (
-    direction: "previous" | "next",
-    item: ItemSummary,
-    position: { position: number; total: number } | null,
-  ) => {
-    const isPrevious = direction === "previous";
-    const Icon = isPrevious ? ChevronLeft : ChevronRight;
-    const crossesBook = !isPrevious && routeSuttaId && !sameBook(routeSuttaId, item.suttaid);
-    const cardLabel = crossesBook ? "Next book" : isPrevious ? "Previous sutta" : "Next sutta";
-    const title = crossesBook ? bookLabel(item.suttaid) : headingFromSummary(item);
-    const card = (
-      <>
-        <Icon size={20} className="shrink-0 text-primary" aria-hidden />
-        <div className="min-w-0 flex-1 text-left">
-          <div className="label-mono text-[10px] text-muted-foreground leading-tight">
-            {cardLabel}
-          </div>
-          <div className="text-sm font-medium text-foreground truncate">{title}</div>
-          <div className="label-mono text-[11px] text-primary/90 truncate">
-            {position ? `${position.position}/${position.total}` : item.suttaid}
-          </div>
-        </div>
-      </>
-    );
-
-    return (
-      <Link
-        to={to}
-        params={{ suttaId: item.suttaid }}
-        className="flex min-w-0 flex-1 items-center gap-2 bg-background border-l paper-rule px-3 py-2.5 hover:text-primary transition-colors"
-      >
-        {card}
-      </Link>
-    );
+  const getPositionLabel = (item: ItemSummary) => {
+      const bookItems = items.filter(it => it.nikaya === item.nikaya && it.book === item.book);
+      const pos = bookItems.findIndex(it => it.suttaid === item.suttaid) + 1;
+      return `${pos}/${bookItems.length}`;
   };
 
-  if (load === "loading" || load === "idle") {
-    return (
-      <div className="border-y paper-rule bg-background px-3 py-2.5 mb-1.5">
-        <div className="h-4 w-3/5 rounded bg-white/10 animate-pulse" />
-      </div>
-    );
-  }
+  const navCard = (dir: "prev" | "next", item: ItemSummary) => {
+      const isNext = dir === "next";
+      const Icon = isNext ? ChevronRight : ChevronLeft;
+      const crossesBook = currentSuttaId && (item.nikaya !== currentSuttaId.split(" ")[0] || item.book !== currentSuttaId.replace(/^[A-Z]+\s+/, "").split(".")[0]);
 
-  if (load === "error") {
-    return (
-      <div className="border-y paper-rule bg-background px-3 py-2 mb-1.5 text-[11px] text-muted-foreground">
-        Next sutta unavailable (offline?)
-      </div>
-    );
-  }
+      const label = crossesBook ? (isNext ? "Next Book" : "Prev Book") : (isNext ? "Next Sutta" : "Prev Sutta");
+      const title = crossesBook
+        ? (item.nikaya === "AN" ? AN_BOOK_TITLES[parseInt(item.book)] : `Book ${item.book}`)
+        : item.title;
 
-  if (routeSuttaId && (previousItem || nextItem)) {
-    const colClass = previousItem && nextItem ? "grid-cols-2" : "grid-cols-1";
-    return (
-      <div className={`mb-1.5 grid ${colClass} gap-2`}>
-        {previousItem ? navCard("previous", previousItem, previousPosition) : null}
-        {nextItem ? navCard("next", nextItem, nextPosition) : null}
-      </div>
-    );
-  }
+      return (
+        <Link
+          to="/sutta/$suttaId"
+          params={{ suttaId: item.suttaid }}
+          className="flex-1 flex items-center gap-2 bg-background border paper-rule px-4 py-3 rounded-2xl hover:text-primary transition-all active:scale-[0.98]"
+        >
+          {!isNext && <Icon size={18} className="text-primary shrink-0" />}
+          <div className={`min-w-0 flex-1 ${isNext ? 'text-right' : 'text-left'}`}>
+            <div className="label-mono text-[9px] text-muted-foreground uppercase tracking-widest">{label}</div>
+            <div className="text-xs font-bold truncate">{title}</div>
+            <div className="label-mono text-[10px] text-primary">{getPositionLabel(item)}</div>
+          </div>
+          {isNext && <Icon size={18} className="text-primary shrink-0" />}
+        </Link>
+      );
+  };
 
-  if (firstItem) {
-    return (
-      <Link
-        to={to}
-        params={{ suttaId: firstItem.suttaid }}
-        className="flex items-center gap-2 border-y paper-rule bg-background px-3 py-2.5 mb-1.5 hover:text-primary transition-colors"
-      >
-        <ChevronRight size={20} className="shrink-0 text-primary" aria-hidden />
-        <div className="min-w-0 flex-1 text-left">
-          <div className="label-mono text-[10px] text-muted-foreground leading-tight">Open a sutta</div>
-          <div className="text-sm font-medium text-foreground truncate">{headingFromSummary(firstItem)}</div>
-          <div className="label-mono text-[11px] text-primary/90 truncate">1/{items.length}</div>
-        </div>
-      </Link>
-    );
-  }
+  if (items.length === 0) return null;
 
   return (
-    <Link
-      to="/browse"
-      className="flex items-center gap-2 border-y paper-rule bg-background px-3 py-2.5 mb-1.5 hover:text-primary transition-colors"
-    >
-      <ChevronRight size={20} className="shrink-0 text-primary" aria-hidden />
-      <span className="text-sm font-medium">Browse suttas</span>
-    </Link>
+    <div className="flex gap-2">
+      {prevItem && navCard("prev", prevItem)}
+      {nextItem && navCard("next", nextItem)}
+    </div>
   );
 }

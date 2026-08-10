@@ -1,13 +1,13 @@
-export type QuizOption = {
+export type MCQOption = {
   id: string;
   title: string;
   body: string;
 };
 
-export type SuttaQuiz = {
+export type SuttaMCQ = {
   suttaId: string;
   quote: string;
-  options: QuizOption[];
+  options: MCQOption[];
   /** Which option turns a yellow leaf gold (teacher-aligned review). */
   goldOptionId: string;
   /** Short teacher-aligned explanation shown after the user submits. */
@@ -18,7 +18,7 @@ export type SuttaQuiz = {
   japaneseAudio?: { label: string; src: string; text: string };
 };
 
-export const an148Quiz: SuttaQuiz = {
+export const an148Quiz: SuttaMCQ = {
   suttaId: "1.48",
   quote: "Monks, I know not of any other single thing so quick to change as the mind.",
   options: [

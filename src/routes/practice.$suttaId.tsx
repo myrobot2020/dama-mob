@@ -72,8 +72,8 @@ function PracticeScreen() {
     return getBookOnePractice(id) ?? getFallbackPractice(id, makeFallbackQuote(item, id));
   }, [id, item]);
   const mode = useMemo(() => practiceModeForSutta(id), [id]);
-  const goldOption = practice.quiz.options.find((option) => option.id === practice.quiz.goldOptionId);
-  const isCorrect = submitted && picked === practice.quiz.goldOptionId;
+  const goldOption = practice.mcq.options.find((option) => option.id === practice.mcq.goldOptionId);
+  const isCorrect = submitted && picked === practice.mcq.goldOptionId;
 
   return (
     <div className="min-h-screen dama-screen pb-[calc(5rem+env(safe-area-inset-bottom,0px))]">
@@ -101,12 +101,12 @@ function PracticeScreen() {
         <section className="mt-7">
           <div className="label-mono text-muted-foreground">MCQ</div>
           <p className="mt-3 text-reading text-lg leading-relaxed text-foreground/85">
-            "{practice.quiz.quote}"
+            "{practice.mcq.quote}"
           </p>
           <div className="mt-4 space-y-3">
-            {practice.quiz.options.map((option, index) => {
+            {practice.mcq.options.map((option, index) => {
               const active = picked === option.id;
-              const correct = option.id === practice.quiz.goldOptionId;
+              const correct = option.id === practice.mcq.goldOptionId;
               const showCorrect = submitted && correct;
               const showWrong = submitted && active && !correct;
               return (
@@ -159,7 +159,7 @@ function PracticeScreen() {
               </div>
               <p className="mt-2 text-sm font-semibold">{goldOption?.title}</p>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                {practice.quiz.teacherSummary}
+                {practice.mcq.teacherSummary}
               </p>
             </div>
           ) : null}

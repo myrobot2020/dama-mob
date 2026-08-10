@@ -1,2 +1,0 @@
-"""Pytest helpers/tests package."""
-

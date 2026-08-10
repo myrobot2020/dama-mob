@@ -25,7 +25,7 @@ describe("corpusJsonMap", () => {
       aud_start_s: "3",
       aud_end_s: "8",
       chain: { count: 2 },
-      quiz: {
+      mcq: {
         suttaId: "AN 1.48",
         quote: "Mind changes quickly.",
         options: [
@@ -42,7 +42,7 @@ describe("corpusJsonMap", () => {
     expect(detail).toMatchObject({
       suttaid: "AN 1.48",
       sutta: "Body text",
-      commentry: "Notes",
+      commentary: "Notes",
       commentary_id: "cAN 1.48",
       valid: true,
       sutta_name_en: "shopkeeper",
@@ -50,14 +50,14 @@ describe("corpusJsonMap", () => {
       aud_start_s: 3,
       aud_end_s: 8,
       chain: { count: 2 },
-      quiz: {
+      mcq: {
         suttaId: "AN 1.48",
         quote: "Mind changes quickly.",
         goldOptionId: "a",
         teacherSummary: "Teacher explanation.",
       },
     });
-    expect(detail.quiz?.options).toHaveLength(4);
+    expect(detail.mcq?.options).toHaveLength(4);
   });
 
   it("maps non-AN commentary ids and valid false values", () => {

@@ -39,7 +39,7 @@ export function selectReadSuttaContexts(
 
 function contextFromItem(item: ItemDetail): ReadSuttaContext {
   const sutta = stripTranscriptNoise(item.sutta || "");
-  const commentary = stripTranscriptNoise(item.commentry || "");
+  const commentary = stripTranscriptNoise(item.commentary || "");
   const text = [sutta, commentary].filter(Boolean).join("\n\nCommentary:\n");
   return {
     suttaid: item.suttaid,

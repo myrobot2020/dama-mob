@@ -48,7 +48,7 @@ function normalizeSuttaIdDisplay(raw: string): string {
   return s;
 }
 
-function quizFromRaw(raw: unknown): ItemDetail["quiz"] | undefined {
+function mcqFromRaw(raw: unknown): ItemDetail["mcq"] | undefined {
   if (!raw || typeof raw !== "object") return undefined;
   const obj = raw as Record<string, unknown>;
   const optionsRaw = obj.options;
@@ -101,7 +101,7 @@ export function rawJsonToItemDetail(obj: Record<string, unknown>): ItemDetail {
     sutta,
     sutta_name_en: String(obj.sutta_name_en ?? "").trim() || undefined,
     sutta_name_pali: String(obj.sutta_name_pali ?? "").trim() || undefined,
-    commentry: comm,
+    commentary: comm,
     commentary_id: commentary_id || undefined,
     sc_id: String(obj.sc_id ?? "").trim() || undefined,
     sc_url: String(obj.sc_url ?? obj.sutta_central_link ?? "").trim() || undefined,
@@ -115,7 +115,7 @@ export function rawJsonToItemDetail(obj: Record<string, unknown>): ItemDetail {
     youtube_url: String(obj.youtube_url ?? "").trim() || undefined,
     youtube_video_id: String(obj.youtube_video_id ?? "").trim() || undefined,
     chain: (obj.chain && typeof obj.chain === "object" ? obj.chain : null) as ItemDetail["chain"],
-    quiz: quizFromRaw(obj.quiz),
+    mcq: mcqFromRaw(obj.mcq ?? obj.quiz),
     valid,
   };
 }
@@ -139,7 +139,7 @@ export function itemSummaryFromDetail(it: ItemDetail): ItemSummary {
   return {
     suttaid: it.suttaid,
     title: titleFromCorpusItem(it),
-    has_commentary: !!(it.commentry || "").trim(),
+    has_commentary: !!(it.commentary || "").trim(),
     nikaya: inferNikayaFromSuttaId(it.suttaid),
   };
 }

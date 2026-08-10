@@ -3,8 +3,8 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { RelevantSuttaStrip } from "@/components/RelevantSuttaStrip";
 import { AudioPlayer } from "@/components/AudioPlayer";
-import type { SuttaQuiz } from "@/data/an148Quiz";
-import { getSuttaQuiz } from "@/data/suttaQuizzes";
+import type { SuttaMCQ } from "@/data/an148Quiz";
+import { getSuttaMCQ } from "@/data/suttaQuizzes";
 import { getCorpusAudSrc, getItem } from "@/lib/damaApi";
 import {
   answerLeaf,
@@ -51,12 +51,12 @@ function QuizScreen() {
     upsertHydratedLeaf(id);
   }, [id]);
 
-  const staticQuiz = useMemo(() => {
-    return getSuttaQuiz(id);
+  const staticMCQ = useMemo(() => {
+    return getSuttaMCQ(id);
   }, [id]);
-  const [corpusQuiz, setCorpusQuiz] = useState<SuttaQuiz | null>(null);
-  const [corpusQuizLoad, setCorpusQuizLoad] = useState<"idle" | "loading" | "done">("idle");
-  const quiz = corpusQuiz ?? staticQuiz;
+  const [corpusMCQ, setCorpusMCQ] = useState<SuttaMCQ | null>(null);
+  const [corpusMCQLoad, setCorpusMCQLoad] = useState<"idle" | "loading" | "done">("idle");
+  const mcq = corpusMCQ ?? staticMCQ;
 
   const [picked, setPicked] = useState<string>("");
   const [submittedOptionId, setSubmittedOptionId] = useState<string>("");
@@ -64,24 +64,24 @@ function QuizScreen() {
     null,
   );
 
-  const hasTeacherClip = Boolean(quiz?.teacherClip);
+  const hasTeacherClip = Boolean(mcq?.teacherClip);
 
   useEffect(() => {
     if (!id) return;
     let cancelled = false;
-    setCorpusQuizLoad("loading");
-    setCorpusQuiz(null);
+    setCorpusMCQLoad("loading");
+    setCorpusMCQ(null);
     (async () => {
       try {
         const item = await getItem(id);
         if (!cancelled) {
-          setCorpusQuiz(item.quiz ?? null);
-          setCorpusQuizLoad("done");
+          setCorpusMCQ(item.mcq ?? null);
+          setCorpusMCQLoad("done");
         }
       } catch {
         if (!cancelled) {
-          setCorpusQuiz(null);
-          setCorpusQuizLoad("done");
+          setCorpusMCQ(null);
+          setCorpusMCQLoad("done");
         }
       }
     })();
@@ -141,26 +141,26 @@ function QuizScreen() {
     );
   }
 
-  if (!quiz && corpusQuizLoad === "loading") {
+  if (!mcq && corpusMCQLoad === "loading") {
     return (
       <div className="min-h-screen dama-screen">
         <ScreenHeader title="Quiz" />
         <div className="px-5 pt-6">
           <div className="glass rounded-2xl p-4">
-            <div className="label-mono text-muted-foreground">Loading quiz…</div>
+            <div className="label-mono text-muted-foreground">Loading MCQ…</div>
           </div>
         </div>
       </div>
     );
   }
 
-  if (!quiz) {
+  if (!mcq) {
     return (
       <div className="min-h-screen dama-screen">
         <ScreenHeader title="Quiz" />
         <div className="px-5 pt-6">
           <div className="glass rounded-2xl p-4">
-            <div className="label-mono text-muted-foreground">Quiz not found</div>
+            <div className="label-mono text-muted-foreground">MCQ not found</div>
             <p className="mt-2 text-sm text-muted-foreground">
               This sutta doesn’t have an MCQ yet.
             </p>
@@ -173,7 +173,7 @@ function QuizScreen() {
   const submit = async () => {
     if (!picked) return;
     if (leaf.state === "yellow") {
-      reviewLeafToGold(id, picked, quiz.goldOptionId);
+      reviewLeafToGold(id, picked, mcq.goldOptionId);
     } else {
       answerLeaf(id, picked);
     }
@@ -182,9 +182,9 @@ function QuizScreen() {
 
   const headerTitle =
     leaf.state === "yellow" ? "Review (Yellow Leaf)" : leaf.state === "gold" ? "Gold Leaf" : "Quiz";
-  const submittedOption = quiz.options.find((opt) => opt.id === submittedOptionId) ?? null;
-  const goldOption = quiz.options.find((opt) => opt.id === quiz.goldOptionId) ?? null;
-  const isTeacherAligned = submittedOptionId === quiz.goldOptionId;
+  const submittedOption = mcq.options.find((opt) => opt.id === submittedOptionId) ?? null;
+  const goldOption = mcq.options.find((opt) => opt.id === mcq.goldOptionId) ?? null;
+  const isTeacherAligned = submittedOptionId === mcq.goldOptionId;
 
   return (
     <div className="min-h-screen dama-screen pb-[calc(5rem+env(safe-area-inset-bottom,0px))]">
@@ -197,30 +197,30 @@ function QuizScreen() {
         >
           {id}
         </Link>
-        <h1 className="mt-2 text-[18px] leading-snug font-semibold tracking-tight">{quiz.quote}</h1>
+        <h1 className="mt-2 text-[18px] leading-snug font-semibold tracking-tight">{mcq.quote}</h1>
 
-        {quiz.teacherClip ? (
+        {mcq.teacherClip ? (
           <div className="mt-4 glass rounded-2xl p-4">
             <div className="label-mono text-muted-foreground">Teacher</div>
             <p className="mt-2 text-sm text-muted-foreground">
               Listen to the teacher micro-clip, then pick the closest interpretation.
             </p>
-            {quiz.teacherClip && itemAudio ? (
+            {mcq.teacherClip && itemAudio ? (
               <div className="mt-4 space-y-3">
                 <AudioPlayer
                   src={itemAudio.src}
-                  label={quiz.teacherClip.label}
-                  start={quiz.teacherClip.startS}
-                  end={quiz.teacherClip.endS}
+                  label={mcq.teacherClip.label}
+                  start={mcq.teacherClip.startS}
+                  end={mcq.teacherClip.endS}
                   suttaId={id}
                 />
-                {quiz.japaneseAudio ? (
+                {mcq.japaneseAudio ? (
                   <div className="glass rounded-2xl p-4">
-                    <div className="text-sm font-medium">{quiz.japaneseAudio.label}</div>
+                    <div className="text-sm font-medium">{mcq.japaneseAudio.label}</div>
                     <audio
                       controls
                       preload="metadata"
-                      src={quiz.japaneseAudio.src}
+                      src={mcq.japaneseAudio.src}
                       className="mt-3 w-full"
                     />
                   </div>
@@ -235,13 +235,13 @@ function QuizScreen() {
                 >
                   Load audio
                 </button>
-                {quiz.japaneseAudio ? (
+                {mcq.japaneseAudio ? (
                   <div className="glass rounded-2xl p-4">
-                    <div className="text-sm font-medium">{quiz.japaneseAudio.label}</div>
+                    <div className="text-sm font-medium">{mcq.japaneseAudio.label}</div>
                     <audio
                       controls
                       preload="metadata"
-                      src={quiz.japaneseAudio.src}
+                      src={mcq.japaneseAudio.src}
                       className="mt-3 w-full"
                     />
                   </div>
@@ -252,10 +252,10 @@ function QuizScreen() {
         ) : null}
 
         <div className="mt-5 space-y-3">
-          {quiz.options.map((opt, idx) => {
+          {mcq.options.map((opt, idx) => {
             const active = picked === opt.id;
             const submitted = submittedOptionId === opt.id;
-            const correct = opt.id === quiz.goldOptionId;
+            const correct = opt.id === mcq.goldOptionId;
             const feedbackClass =
               submittedOptionId && correct
                 ? "bg-emerald-500/14 ring-emerald-400/55 text-emerald-50"
@@ -289,7 +289,7 @@ function QuizScreen() {
           })}
         </div>
 
-        {submittedOptionId && quiz.teacherSummary ? (
+        {submittedOptionId && mcq.teacherSummary ? (
           <div className="mt-5 rounded-2xl bg-primary/10 p-4 ring-1 ring-primary/25">
             <div className="label-mono text-primary">
               {isTeacherAligned ? "Teacher-aligned" : "Teacher answer"}
@@ -298,7 +298,7 @@ function QuizScreen() {
               {isTeacherAligned ? submittedOption?.title : goldOption?.title}
             </div>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              {quiz.teacherSummary}
+              {mcq.teacherSummary}
             </p>
           </div>
         ) : null}
